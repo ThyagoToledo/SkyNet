@@ -6,8 +6,11 @@ Handles real-time communication between frontend and assistant
 import asyncio
 import json
 import os
-from typing import Set, Optional
+from typing import Set, Optional, TYPE_CHECKING
 from pathlib import Path
+
+if TYPE_CHECKING:
+    from src.core.assistant import SkynetAssistant
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, UploadFile, File
 from fastapi.staticfiles import StaticFiles
@@ -24,7 +27,7 @@ app = FastAPI(title="Skynet AI Assistant")
 connected_clients: Set[WebSocket] = set()
 
 # Reference to assistant (set by start_server)
-assistant = None
+assistant: Optional["SkynetAssistant"] = None
 
 
 class ConnectionManager:
@@ -215,7 +218,7 @@ app.mount("/css", StaticFiles(directory=str(FRONTEND_DIR / "css")), name="css")
 app.mount("/assets", StaticFiles(directory=str(FRONTEND_DIR / "assets")), name="assets")
 
 
-async def start_server(assistant_instance, host: str = "127.0.0.1", port: int = 8000):
+async def start_server(assistant_instance: "SkynetAssistant", host: str = "127.0.0.1", port: int = 8000):
     """Start the WebSocket server with the assistant"""
     global assistant
     assistant = assistant_instance
